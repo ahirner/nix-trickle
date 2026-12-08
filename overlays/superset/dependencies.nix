@@ -2,6 +2,7 @@
   lib,
   postgresql,
   fetchPypi,
+  fetchFromGitHub,
 }: pyFinal: pyPrev: {
   "apache-superset-core" = pyFinal.buildPythonPackage rec {
     pname = "apache-superset-core";
@@ -37,21 +38,68 @@
       '';
   });
 
+  bottleneck = pyPrev.bottleneck.overridePythonAttrs (old: {
+    # Upstream supports building against NumPy 1.x without build isolation.
+    postPatch =
+      (old.postPatch or "")
+      + ''
+        substituteInPlace pyproject.toml --replace-fail '"numpy>=2,<2.6"' '"numpy"'
+      '';
+  });
+
+  kombu = pyPrev.kombu.overridePythonAttrs (old: {
+    # Test only transports Superset uses; the cloud/Kafka extras pull in large
+    # test-only closures that need NumPy 2.
+    nativeCheckInputs = with pyFinal;
+      [hypothesis pytestCheckHook]
+      ++ lib.concatMap (extra: old.optional-dependencies.${extra}) ["msgpack" "yaml" "redis" "sqlalchemy"];
+    disabledTestPaths =
+      (old.disabledTestPaths or [])
+      ++ [
+        "t/unit/asynchronous/aws"
+        "t/unit/transport/test_azurestoragequeues.py"
+        "t/unit/transport/test_gcpubsub.py"
+      ];
+  });
+
+  uncertainties = pyPrev.uncertainties.overridePythonAttrs (old: {
+    # Only the user guide doctest imports SciPy, whose builds need NumPy 2.
+    nativeCheckInputs = builtins.filter (p: (p.pname or "") != "scipy") old.nativeCheckInputs;
+    disabledTestPaths = (old.disabledTestPaths or []) ++ ["doc/user_guide.rst"];
+  });
+
   celery = pyPrev.celery.overridePythonAttrs (old: {
     # SQLAlchemy 1.4 wraps dialect-specific types in Variant.
     disabledTests = (old.disabledTests or []) ++ ["test_for_mssql_dialect"];
   });
 
-  flask-caching = pyPrev.flask-caching.overridePythonAttrs (old: {
-    # This tests a cache hit, while cachelib rounds expiry to whole seconds.
-    postPatch =
-      old.postPatch
-      + "\n"
-      + ''
-        substituteInPlace tests/test_view.py \
+  # Superset 6.1 predates Flask-Caching 2.5's cache-factory and memoize API changes.
+  flask-caching = pyPrev.flask-caching.overridePythonAttrs (_: rec {
+    version = "2.3.1";
+    src = fetchPypi {
+      pname = "flask_caching";
+      inherit version;
+      hash = "sha256-Zdf9G07r+BD4RN595iWCVLMkgpbuQpvcs/dBvL97mMk=";
+    };
+    build-system = [pyFinal.setuptools];
+    # The cache-hit test races cachelib, which rounds expiry to whole seconds.
+    postPatch = ''
+      substituteInPlace tests/test_view.py \
           --replace-fail $'@cache.cached(2)\n    async def cached_async_view():' \
             $'@cache.cached(60)\n    async def cached_async_view():'
-      '';
+    '';
+  });
+
+  # jsonpath-ng 1.8 renders Child paths as "$.(a.b)", which Superset 6.1's
+  # sensitive-field masking does not expect.
+  jsonpath-ng = pyPrev.jsonpath-ng.overridePythonAttrs (_: rec {
+    version = "1.7.0";
+    src = fetchFromGitHub {
+      owner = "h2non";
+      repo = "jsonpath-ng";
+      tag = "v${version}";
+      hash = "sha256-sfIqEc5SsNQYxK+Ur00fFdVoC0ysOkHrx4Cq/3SpGHw=";
+    };
   });
 
   httpcore2 = pyPrev.httpcore2.overridePythonAttrs (old: {
@@ -61,7 +109,19 @@
         substituteInPlace tests/httpcore2/test_cancellations.py \
           --replace-fail 'anyio.move_on_after(0.01)' 'anyio.move_on_after(0.5)'
       ''
-      + old.postPatch;
+      + (old.postPatch or "");
+  });
+
+  fsspec = pyPrev.fsspec.overridePythonAttrs (old: {
+    # Expects a cached re-read to finish within a 0.1 s expiry window.
+    disabledTests = (old.disabledTests or []) ++ ["test_expiry"];
+  });
+
+  pyarrow = pyPrev.pyarrow.overridePythonAttrs (old: {
+    # Asserts exact memory-pool bytes after a threaded read.
+    disabledTestPaths =
+      (old.disabledTestPaths or [])
+      ++ ["pyarrow/tests/test_csv.py::TestThreadedStreamingCSVRead::test_batch_lifetime"];
   });
 
   pycurl = pyPrev.pycurl.overridePythonAttrs (old: {
@@ -74,7 +134,7 @@
 
   twisted = pyPrev.twisted.overridePythonAttrs (old: {
     postPatch =
-      old.postPatch
+      (old.postPatch or "")
       + lib.optionalString pyFinal.stdenv.hostPlatform.isDarwin ("\n"
         + ''
           echo 'AbortConnectionTests_SelectReactorTests.test_fullWriteBuffer.skip = "macOS socket notification timeout"' >> src/twisted/internet/test/test_tcp.py
@@ -83,7 +143,7 @@
 
   django = pyPrev.django.overridePythonAttrs (old: {
     postPatch =
-      old.postPatch
+      (old.postPatch or "")
       + lib.optionalString pyFinal.stdenv.hostPlatform.isDarwin ''
         substituteInPlace tests/serializers/test_deserialization.py \
           --replace-fail '    def test_crafted_xml_performance(self):' \
@@ -91,7 +151,7 @@
       '';
   });
 
-  numpy = pyPrev.numpy_1;
+  numpy = pyFinal.callPackage ./numpy-1 {};
 
   cython_0 = pyPrev.cython_0.overridePythonAttrs (old: {
     # Cython's command needs setuptools' distutils shim on Python 3.12.
@@ -128,7 +188,7 @@
     # The sdist omits test/, so unittest otherwise imports Python's own test package.
     doCheck = false;
     postPatch =
-      old.postPatch
+      (old.postPatch or "")
       + ''
         substituteInPlace pgsanity/ecpg.py \
           --replace-fail '"ecpg"' '"${lib.getDev postgresql}/bin/ecpg"'
