@@ -4,7 +4,7 @@
   inputs = {
     # hydra: https://status.nixos.org
     # tests: https://hydra.nixos.org/job/nixos/trunk-combined/tested#tabs-status
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     # buildtools
     rust-overlay = {
@@ -113,7 +113,7 @@
             registry.nixpkgs.flake = self.inputs.nixpkgs; # Make `nix shell` etc use pinned nixpkgs
             settings = {
               max-jobs = "auto";
-              experimental-features = "nix-command flakes";
+              experimental-features = ["nix-command" "flakes"];
             };
           };
         };

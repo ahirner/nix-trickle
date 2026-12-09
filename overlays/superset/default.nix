@@ -5,7 +5,7 @@
   fetchFromGitHub,
   python,
 }: let
-  pname = "superset";
+  pname = "apache-superset";
   versionBase = "6.1.0";
   rc = "";
   version = "${versionBase}${rc}";
@@ -18,7 +18,7 @@
   # Fetch tests from GitHub since they are missing in PyPI package
   srcTests = fetchFromGitHub {
     owner = "apache";
-    repo = pname;
+    repo = "superset";
     rev = version;
     hash = "sha256-BT6tOIHR/OYFaWRG6pJbbtLbo+3qyMTSNkF+1fvGwvM=";
   };
@@ -55,6 +55,11 @@ in
       export SUPERSET_SECRET_KEY="nix-build-only-secret-key-never-use-in-production"
 
       cp -r ${srcTests}/tests .
+      chmod -R u+w tests
+      # Backport from Superset master: lunar holiday dates shift between holidays releases.
+      substituteInPlace tests/unit_tests/utils/date_parser_tests.py \
+        --replace-fail $'expected = datetime(2000, 1, 8, 0, 0, 0)\n            assert result == expected' \
+          'assert result in (datetime(2000, 1, 7), datetime(2000, 1, 8))'
 
       pytest --confcutdir=tests/unit_tests \
         tests/unit_tests/utils/date_parser_tests.py \
