@@ -21,7 +21,23 @@
       checks = with pkgs;
         {
           inherit micromamba grafana;
-          helix = helix.packages.${system}.default;
+          helix = helix.packages.${system}.default.override {
+            # Helix pins a perl grammar whose bsearch clashes with glibc 2.44 (helix#16347).
+            grammarOverlays = [
+              (_: _: {
+                perl = tree-sitter.buildGrammar {
+                  language = "perl";
+                  version = "2.0.0aa5600c";
+                  src = fetchFromGitHub {
+                    owner = "tree-sitter-perl";
+                    repo = "tree-sitter-perl";
+                    rev = "aa5600c8df1eb9ed111db72e20c741dd73ec336a";
+                    hash = "sha256-APt/3LOHO6LgzQGugS3fY6d55hyVb6nbOhIEu5Atn4c=";
+                  };
+                };
+              })
+            ];
+          };
         }
         // lib.optionalAttrs (stdenv.hostPlatform.system == "x86_64-linux") {
           wine = wineWow64Packages.staging;
