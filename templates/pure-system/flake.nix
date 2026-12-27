@@ -1,10 +1,13 @@
 {
   inputs.nix-trickle.url = "github:ahirner/nix-trickle";
   inputs.nixpkgs.follows = "nix-trickle/nixpkgs";
-  inputs.darwin.url = "github:nix-darwin/nix-darwin/nix-darwin-25.11";
+  inputs.darwin = {
+    url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
   inputs.home-manager = {
     url = "github:nix-community/home-manager";
-    inputs.nixpkgs.follows = "nix-trickle/nixpkgs";
+    inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs = inputs @ {
