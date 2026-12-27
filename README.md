@@ -28,6 +28,9 @@ nix flake init -t github:ahirner/nix-trickle#devShell
 - nixpkgs/[spiced](https://docs.spiceai.org): add slim build of spiceai's Rust dameon
 - nixpkgs/[sqruff](https://github.com/quarylabs/sqruff): newer
 - nixpkgs/[pspg](https://github.com/okbob/pspg): updates querystream on file changes (--querystream -f query.sql)
+- [verus](https://github.com/verus-lang/verus) provides `rust_verify`, its matching Rust toolchain, Z3 and offline docs.
+- [korsai](https://github.com/PfauLabs/korsai) provides `korsai` and `cargo-korsai` for linting Rust workspaces. Its bundled Rust toolchain stays off `PATH`.
+- [tsuka](https://github.com/PfauLabs/tsuka) lints TypeScript projects.
 - nixpkgs: all overlays above
 - default = nixpkgs
 

@@ -10,6 +10,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: DeterminateSystems/nix-installer-action@main
+      - name: Pin latest Verus, Korsai and Tsuka releases
+        run: nix eval --impure --refresh --json --pretty --file releases/update.nix > releases/releases.json
       - uses: DeterminateSystems/update-flake-lock@v27
         with:
           token: ${{ secrets.GH_TOKEN_FOR_UPDATES }}

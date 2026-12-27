@@ -17,7 +17,12 @@
     systems = ["x86_64-linux" "aarch64-linux" "aarch64-darwin"];
 
     lib = inputs.nixpkgs.lib;
-    overlayAttrs = (import ./overlays.nix {inherit lib;}) // {rustc = inputs.rust-overlay.overlays.default;};
+    overlayAttrs =
+      (import ./overlays.nix {inherit lib;})
+      // {
+        rustc = inputs.rust-overlay.overlays.default;
+        verus = import ./overlays/verus inputs.rust-overlay.lib.mkRustBin;
+      };
     overlays = builtins.attrValues overlayAttrs;
 
     nixpkgs = lib.genAttrs systems (
