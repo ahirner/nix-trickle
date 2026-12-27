@@ -1,0 +1,61 @@
+{
+  "korsai": {
+    "archives": {
+      "aarch64-darwin": {
+        "sha256": "c7da2bec1a35ece6d1c5384b8c839d55b238800c1c4ec0e5ec3c101b097779e3",
+        "url": "https://github.com/PfauLabs/korsai/releases/download/v0.22.0/korsai-0.22.0-aarch64-apple-darwin.tar.gz"
+      },
+      "aarch64-linux": {
+        "sha256": "cc6b5bb88c05e5da7b751e0b166b96304b6c50069c18bf3740a6bb218bb5f677",
+        "url": "https://github.com/PfauLabs/korsai/releases/download/v0.22.0/korsai-0.22.0-aarch64-unknown-linux-gnu.tar.gz"
+      },
+      "x86_64-linux": {
+        "sha256": "125d8b786f9824df634649f941b100b226203a9ee978fd3718c601e2644de8bc",
+        "url": "https://github.com/PfauLabs/korsai/releases/download/v0.22.0/korsai-0.22.0-x86_64-unknown-linux-gnu.tar.gz"
+      }
+    },
+    "version": "0.22.0"
+  },
+  "tsuka": {
+    "archives": {
+      "aarch64-darwin": {
+        "sha256": "e64aa609ee28159d5245beea299c1c0b2c6e4e87c9eb1db0e7ef72aade19f163",
+        "url": "https://github.com/PfauLabs/tsuka/releases/download/v0.6.2/tsuka-aarch64-apple-darwin.tar.gz"
+      },
+      "aarch64-linux": {
+        "sha256": "2b77889c309a119df709c803f2674b30eeff56607ce92d9596de46bc4db3e0b3",
+        "url": "https://github.com/PfauLabs/tsuka/releases/download/v0.6.2/tsuka-aarch64-unknown-linux-gnu.tar.gz"
+      },
+      "x86_64-linux": {
+        "sha256": "000507292e98d931c1b9b59299adfcd7bd544a7130d22e617d85ba0abe1727cc",
+        "url": "https://github.com/PfauLabs/tsuka/releases/download/v0.6.2/tsuka-x86_64-unknown-linux-gnu.tar.gz"
+      }
+    },
+    "version": "0.6.2"
+  },
+  "verus": {
+    "archives": {
+      "aarch64-darwin": {
+        "sha256": "2b4d17369c8e8e19d20455cda8ac057685c0f0735483ea964f99f4c7ba56627c",
+        "url": "https://github.com/verus-lang/verus/releases/download/release/0.2026.12.20.7c69201/verus-0.2026.12.20.7c69201-arm64-macos.zip"
+      },
+      "aarch64-linux": {
+        "sha256": "56a7e8e065e86b8fb0532f5543c7290061f8c86b0788d15df8b6a8b1f22bb8aa",
+        "url": "https://github.com/verus-lang/verus/releases/download/release/0.2026.12.20.7c69201/verus-0.2026.12.20.7c69201-arm64-linux.zip"
+      },
+      "x86_64-linux": {
+        "sha256": "eadaef1792343e7bb8c220d63411d228d898085f5a66bca79e15754cf443b365",
+        "url": "https://github.com/verus-lang/verus/releases/download/release/0.2026.12.20.7c69201/verus-0.2026.12.20.7c69201-x86-linux.zip"
+      }
+    },
+    "source": {
+      "lastModified": 1797736502,
+      "narHash": "sha256-+9O96frU4i1c/uGGzRt50rfxdFTQTNgkSo9SCNy+7qc=",
+      "owner": "verus-lang",
+      "repo": "verus",
+      "rev": "7c69201dc9760da87be2306d74fc2f281a4fbf50",
+      "type": "github"
+    },
+    "version": "0.2026.12.20.7c69201"
+  }
+}

@@ -17,7 +17,22 @@
     systems = ["x86_64-linux" "aarch64-linux" "aarch64-darwin"];
 
     lib = inputs.nixpkgs.lib;
-    overlayAttrs = (import ./overlays.nix {inherit lib;}) // {rustc = inputs.rust-overlay.overlays.default;};
+    overlayAttrs =
+      (import ./overlays.nix {inherit lib;})
+      // {
+        rustc = final: prev:
+          inputs.rust-overlay.overlays.default final prev
+          // {
+            rustToolchain = lib.recursiveUpdate final.rust-bin.stable.latest.minimal {meta.mainProgram = "rustc";};
+            rustPlatformLatest = prev.makeRustPlatform {
+              cargo = final.rustToolchain;
+              rustc = final.rustToolchain;
+            };
+          };
+        verus = final: prev: {
+          verus = prev.callPackage ./overlays/verus {};
+        };
+      };
     overlays = builtins.attrValues overlayAttrs;
 
     nixpkgs = lib.genAttrs systems (
@@ -42,7 +57,7 @@
         pkgs,
         system,
       }: {
-        packages = builtins.mapAttrs (name: _: pkgs.${name}) overlayAttrs;
+        packages = builtins.mapAttrs (name: _: pkgs.${name}) overlayAttrs // {rustc = pkgs.rustToolchain;};
         formatter = pkgs.alejandra;
         devShells.spiced = pkgs.spiced.devShell;
         devShells.default = let
@@ -67,7 +82,7 @@
       images =
         lib.attrsets.mapAttrs' (
           name: package: let
-            pkgs = import inputs.nixpkgs {system = "x86_64-linux";};
+            pkgs = nixpkgs.x86_64-linux;
           in
             lib.attrsets.nameValuePair
             name
@@ -89,7 +104,10 @@
         nixpkgs = final: prev:
           lib.composeManyExtensions overlays final prev;
         default = nixpkgs;
-      in (overlayAttrs // {inherit nixpkgs default;});
+      in
+        overlayAttrs
+        // lib.genAttrs ["spiced" "sqruff" "verus"] (name: lib.composeExtensions overlayAttrs.rustc overlayAttrs.${name})
+        // {inherit nixpkgs default;};
 
       # common modules related to `nix-trickle`
       nixosModules = {
