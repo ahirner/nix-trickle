@@ -7,13 +7,6 @@ on:
       - main
 
 jobs:
-  release-packages-arm-linux:
-    runs-on: ubuntu-24.04-arm
-    steps:
-    - uses: actions/checkout@v5
-    - uses: cachix/install-nix-action@v31
-    - run: nix build -L --no-link --keep-going .#verus .#korsai .#tsuka
-
   tests:
     strategy:
       fail-fast: false
